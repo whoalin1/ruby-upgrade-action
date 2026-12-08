@@ -19,6 +19,7 @@ PINNED_USES = re.compile(
     re.IGNORECASE,
 )
 VERSION_COMMENT = re.compile(r'(#\s*)v?\d+\.\d+\.\d+', re.IGNORECASE)
+STABLE_RUBY_VERSION = re.compile(r'\A\d+\.\d+\.\d+\Z')
 
 
 def fetch_url(url, headers=None):
@@ -81,7 +82,11 @@ def version_key(version):
 def resolve_target(target, versions):
     if target in versions:
         return target
-    candidates = [version for version in versions if version.startswith(f'{target}.')]
+    candidates = [
+        version
+        for version in versions
+        if version.startswith(f'{target}.') and STABLE_RUBY_VERSION.match(version)
+    ]
     return max(candidates, key=version_key) if candidates else None
 
 
